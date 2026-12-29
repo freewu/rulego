@@ -268,39 +268,42 @@ Blockly.Lua.forBlock["my_action"] = function (block) {
 
 ## 开发约定
 
-- **每次完成一轮改动后提交并推送到远程**：`./scripts/push.sh "commit message"`（或 `git add -A && git commit -m "..." && git push`）
-- Go 代码遵循 `gofmt` 格式，提交前运行 `go vet ./...` 与 `go test ./...`
-- 前端脚本修改后用 `node --check` 做语法校验，并运行 `just test-frontend`（Node + jsdom 生成测试）
+项目所有日常操作统一由 `just` 管理（`justfile`，跨平台 Windows 终端 / WSL 通用），直接执行 `just` 即可列出全部命令。
 
-## 测试
+- **提交前检查**：`just check`（gofmt 校验 + `go vet` + 后端测试 + 前端测试 + JS 语法校验）
+- **每次完成一轮改动后提交并推送到远程**：`just push "commit message"`（内部调用 `scripts/push.sh`，用 Windows 版 git 推送；且会先跑一遍 `just check`）
+- Go 代码格式化：`just fmt`
+- 前端脚本修改后需通过 `node --check` 语法校验，由 `just check` 自动覆盖
+
+## 测试 / 常用命令
 
 ```bash
-# Go 后端测试（配置 / 规则存储 / Lua 沙箱 / HTTP API）
-just test
+just                  # 列出全部可用命令
 
-# 前端 Blockly → Lua 生成测试（验证自定义积木与生成器）
-cd web && npm install
-just test-frontend
+just deps             # 下载依赖（Go 模块 + 前端 npm）
+just build            # 构建二进制（Windows 为 rulego.exe）
+just run              # 运行服务（先自动构建）
+just stop             # 结束服务（Windows/WSL 通用，进程不存在时静默忽略）
 
-# 重新生成示例规则 JSON
-just examples
+just test             # Go 后端测试（配置 / 规则存储 / Lua 沙箱 / HTTP API）
+just test-frontend    # 前端 Blockly → Lua 生成测试（Node + jsdom）
+just vet              # go vet ./...
+just fmt              # gofmt -w cmd internal
+just check            # 提交前全量检查（fmt 校验 + vet + 前后端测试 + JS 语法校验）
 
-# 运行服务（先自动构建）
-just run
-
-# 结束服务（停止 rulego 进程，Windows/WSL 通用，进程不存在时静默忽略）
-just stop
+just examples         # 重新生成示例规则 JSON
+just push "信息"      # 提交并推送到 origin/main（先跑 check）
+just clean            # 清理构建产物与运行时数据
 ```
 
 ## 常见问题
 
 **Q: just 命令在 Windows 和 WSL 下都能用吗？**
-**Q: just 命令在 Windows 和 WSL 下都能用吗？**
 可以。justfile 跨平台：Windows 终端与 WSL/Linux 通用，平台差异（工具链路径、可执行文件后缀）由 `os()` 判断自动处理。注意 just 1.58 在 Windows 上**优先使用 `SHELL` 环境变量**确定 shell，若它指向 unix 路径（如 Git Bash 会话继承的 `/usr/bin/sh`）会报 `could not find the shell sh`。已配置 PowerShell profile 将 `SHELL` 强制为 `D:\Program Files\Git\bin\sh.exe` 并补齐 PATH；报错时**关闭并重新打开 PowerShell** 即可。当前会话临时修复：`$env:SHELL = "D:\Program Files\Git\bin\sh.exe"`。
 
 **Q: 本地 git push 报 `gnutls_handshake() failed` / 连接超时？**
 本环境（WSL + 代理）下 WSL 版 git 推送 HTTPS 大包易失败，请改用 Windows 版 git：
-`"/mnt/d/Program Files/Git/cmd/git.exe" push origin main`，或直接使用 `./scripts/push.sh`。
+`"/mnt/d/Program Files/Git/cmd/git.exe" push origin main`，或直接使用 `just push "提交信息"`（等价于 `./scripts/push.sh`）。
 
 **Q: 前端页面样式错乱 / 积木空白？**
 确认 `web/vendor/blockly/` 存在（Blockly 已本地化，勿删除）；若修改过 `web/js/blocks.js`，浏览器需强制刷新（Ctrl+F5）。

@@ -40,6 +40,14 @@
 - Go 代码：`gofmt` 格式、`go vet ./...`、`go test ./...` 全绿
 - 前端 JS：`node --check <file>` 语法校验、`just test-frontend`（Blockly→Lua 生成测试）
 - 工作区干净（`git status` 无未提交改动）
+- 一键完成：`just check`（fmt 校验 + vet + 后端测试 + 前端测试 + JS 语法校验）
+- 提交并推送：`just push "提交信息"`（会先执行 `just check`，内部用 Windows 版 git 推送）
+
+## 项目统一用 just 管理
+
+所有日常操作走 `just`（`justfile`，Windows/WSL 通用；无参数 `just` 列出命令）：
+`deps` / `build` / `run` / `stop` / `test` / `test-frontend` / `vet` / `fmt` / `check` / `examples` / `push` / `clean`。
+新增构建/检查/运维类命令时，请直接加成 just 配方（而非散落的临时脚本），Windows/WSL 路径差异用 `os()` 分支处理。
 
 ## just 跨平台注意事项
 

@@ -3,6 +3,8 @@
 # - Windows 终端：Windows 版 just，默认 shell = sh（Git Bash，需 PATH 含 Git\bin）
 # - WSL / Linux：Linux 版 just，默认 shell = sh/bash
 # 平台差异通过 os() 判断的变量自动处理，同一 justfile 两处通用
+#
+# 用法：直接执行 `just` 列出全部命令；`just <命令>` 执行
 
 # 启用 unstable 特性以支持比较运算符（os() 平台判断）
 set unstable
@@ -14,7 +16,9 @@ export GOPROXY := env_var_or_default("GOPROXY", "https://goproxy.cn,direct")
 # 工具链：Windows 终端直接走 PATH 中的 go/node；
 # WSL 下 go/node 不在 PATH，使用绝对路径
 go := if os() == "windows" { "go" } else { "/mnt/c/Users/24358/.g/go/bin/go.exe" }
+gofmt := if os() == "windows" { "gofmt" } else { "/mnt/c/Users/24358/.g/go/bin/gofmt.exe" }
 node := if os() == "windows" { "node" } else { "/mnt/d/env/nodejs/node.exe" }
+npm := if os() == "windows" { "npm" } else { "cmd.exe /c npm" }
 
 # 平台相关命令片段（just 1.58 在 Windows 上默认 shell 是 sh/Git Bash，
 # 因此统一使用 sh 语法；仅可执行文件名与工具链路径有平台差异）
@@ -50,6 +54,11 @@ stop:
     @{{stop_cmd}}
     @echo "已停止 rulego 服务（可运行 just run 重新启动）"
 
+# 下载依赖（Go 模块 + 前端 npm 依赖）
+deps:
+    {{go}} mod download
+    cd web && {{npm}} install
+
 # 后端测试（配置 / 规则存储 / Lua 沙箱 / HTTP API）
 test:
     {{go}} test ./...
@@ -58,9 +67,32 @@ test:
 test-frontend:
     cd web && {{node}} test/lua_gen.test.js
 
+# 格式化 Go 代码（gofmt -w）
+fmt:
+    {{gofmt}} -w cmd internal
+
+# 静态检查（go vet）
+vet:
+    {{go}} vet ./...
+
+# 提交前全量检查：gofmt 校验 + go vet + 前后端测试 + JS 语法校验
+check: vet
+    @echo "== gofmt 校验 =="
+    @out=$({{gofmt}} -l cmd internal); if [ -n "$out" ]; then echo "以下文件未格式化："; echo "$out"; exit 1; fi
+    @for f in web/js/*.js web/test/*.js; do {{node}} --check "$f" || exit 1; done
+    @echo "== 后端测试 =="
+    @{{go}} test ./...
+    @echo "== 前端测试 =="
+    @cd web && {{node}} test/lua_gen.test.js
+    @echo "✅ 全部检查通过"
+
 # 重新生成示例规则 JSON
 examples:
     cd web && {{node}} test/gen_examples.js
+
+# 提交并推送到 origin/main（Windows 版 git，避免 WSL 代理推送失败）
+push msg="update": check
+    sh scripts/push.sh "{{msg}}"
 
 # 清理构建产物与运行时数据
 clean:
