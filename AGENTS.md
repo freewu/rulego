@@ -46,7 +46,10 @@
 ## 项目统一用 just 管理
 
 所有日常操作走 `just`（`justfile`，Windows/WSL 通用；无参数 `just` 列出命令）：
-`deps` / `build` / `run` / `stop` / `test` / `test-frontend` / `vet` / `fmt` / `check` / `examples` / `push` / `clean`。
+`deps` / `build` / `run` / `dev` / `stop` / `test` / `test-frontend` / `vet` / `fmt` / `check` / `examples` / `push` / `clean`。
+
+- `just run`：正常启动（端口 8080，数据目录 `data/rules`）
+- `just dev [端口]`：开发调试入口，先杀旧进程再构建启动；默认 dev 端口 9090、数据目录 `data/dev/rules`（不污染正式数据）；前端为 `web/` 静态托管，改 JS/HTML 刷新即可，改 Go 代码需重跑
 新增构建/检查/运维类命令时，请直接加成 just 配方（而非散落的临时脚本），Windows/WSL 路径差异用 `os()` 分支处理。
 
 ## just 跨平台注意事项

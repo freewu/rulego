@@ -49,6 +49,13 @@ build:
 run: build
     @{{bin}} -c config.example.yaml
 
+# 开发调试（停止旧进程 → 构建 → 启动；默认 dev 端口 9090 + 独立数据目录 data/dev/rules
+# 前端静态文件由 web/ 直接托管，改 JS/HTML 后浏览器 Ctrl+F5 即可生效；改 Go 代码需重跑 just dev）
+dev port="9090": build
+    @{{stop_cmd}}
+    @echo "开发模式：http://localhost:{{port}} （数据目录 data/dev/rules，Ctrl+C 停止）"
+    @RULEGO_SERVER_PORT={{port}} RULEGO_STORAGE_RULES_DIR=data/dev/rules {{bin}} -c config.example.yaml
+
 # 结束服务（停止 rulego 进程；进程不存在时静默忽略）
 stop:
     @{{stop_cmd}}

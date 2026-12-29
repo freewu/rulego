@@ -272,6 +272,7 @@ Blockly.Lua.forBlock["my_action"] = function (block) {
 
 - **提交前检查**：`just check`（gofmt 校验 + `go vet` + 后端测试 + 前端测试 + JS 语法校验）
 - **每次完成一轮改动后提交并推送到远程**：`just push "commit message"`（内部调用 `scripts/push.sh`，用 Windows 版 git 推送；且会先跑一遍 `just check`）
+- 本地调试用 `just dev`（dev 端口 9090，数据目录 `data/dev/rules`，不污染 `data/rules`）：会先停止旧进程再构建启动；前端静态文件由 `web/` 直接托管，改 HTML/JS 后浏览器 Ctrl+F5 即生效，改 Go 代码重跑 `just dev`
 - Go 代码格式化：`just fmt`
 - 前端脚本修改后需通过 `node --check` 语法校验，由 `just check` 自动覆盖
 
@@ -282,7 +283,9 @@ just                  # 列出全部可用命令
 
 just deps             # 下载依赖（Go 模块 + 前端 npm）
 just build            # 构建二进制（Windows 为 rulego.exe）
-just run              # 运行服务（先自动构建）
+just run              # 运行服务（先自动构建，端口 8080，数据目录 data/rules）
+just dev              # 开发调试（先停旧进程 + 构建，dev 端口 9090 + 数据目录 data/dev/rules）
+just dev 9091         # 指定 dev 端口
 just stop             # 结束服务（Windows/WSL 通用，进程不存在时静默忽略）
 
 just test             # Go 后端测试（配置 / 规则存储 / Lua 沙箱 / HTTP API）
