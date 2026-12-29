@@ -493,4 +493,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.target === ov) closeModal(ov.id);
     });
   });
+  // Esc 关闭当前打开的弹窗（规则 JSON / 版本历史）
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".modal-overlay").forEach((ov) => {
+      if (!ov.hidden) closeModal(ov.id);
+    });
+  });
 });

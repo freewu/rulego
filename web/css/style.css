@@ -376,6 +376,8 @@ body {
   padding: 6vh 16px 16px;
   z-index: 100;
 }
+/* hidden 属性必须优先于上面的 display: flex，否则弹窗默认就会显出且关不掉 */
+.modal-overlay[hidden] { display: none; }
 .modal {
   background: #fff;
   border-radius: 12px;
